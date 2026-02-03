@@ -1,0 +1,91 @@
+{% extends 'base.html' %} {% block content %}
+
+<div class="dashboard-hero">
+    <div class="dashboard-hero-main">
+        <h2>Insurance Policies</h2>
+        <p class="dashboard-hero-subtitle">
+            Manage your health insurance coverage for cashless treatments
+        </p>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Add Policy Form -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h3>Add New Policy</h3>
+        </div>
+        <form method="post" class="stack">
+            {% csrf_token %}
+
+            <div class="form">
+                <label>Provider Name</label>
+                {{ form.provider_name }}
+            </div>
+
+            <div class="form">
+                <label>Policy Number</label>
+                {{ form.policy_number }}
+                <div class="helptext">Enter the unique policy ID found on your card</div>
+            </div>
+
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form">
+                    <label>Coverage Limit ({{ user.wallet.currency }})</label>
+                    {{ form.coverage_limit }}
+                </div>
+
+                <div class="form">
+                    <label>Valid Until</label>
+                    {{ form.valid_until }}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Verify & Add Policy</button>
+        </form>
+    </div>
+
+    <!-- Policy List -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h3>Your Policies</h3>
+        </div>
+        {% if policies %}
+        <div class="stack">
+            {% for policy in policies %}
+            <div style="
+        padding: 16px; 
+        border: 1px solid var(--border); 
+        border-radius: 12px; 
+        background: rgba(15, 23, 42, 0.4);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      ">
+                <div>
+                    <div style="font-weight: 600; color: #fff; margin-bottom: 4px;">{{ policy.provider_name }}</div>
+                    <div class="small-text">{{ policy.policy_number }}</div>
+                    <div class="small-text" style="color: #94a3b8; margin-top: 4px;">
+                        Limit: {{ user.wallet.currency }} {{ policy.coverage_limit }}
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <span class="pill-status" style="
+            {% if policy.status == 'VERIFIED' %}color: var(--success-text); background: var(--success-bg); border-color: rgba(34,197,94,0.3);{% endif %}
+            {% if policy.status == 'REJECTED' %}color: var(--danger-text); background: var(--danger-bg); border-color: rgba(239,68,68,0.3);{% endif %}
+            {% if policy.status == 'PENDING' %}color: var(--warning-text); background: var(--warning-bg); border-color: rgba(234,179,8,0.3);{% endif %}
+          ">
+                        {{ policy.get_status_display }}
+                    </span>
+                    <div class="small-text" style="margin-top: 6px;">Exp: {{ policy.valid_until }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="dash-empty">No policies added yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
